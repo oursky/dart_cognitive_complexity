@@ -276,8 +276,10 @@ class CognitiveComplexityVisitor extends CognitiveComplexityVisitorBase {
       complexityIfNotNested = [];
       complexityIfNested = [];
     } else {
+      // Taken off in onLeaveFunction, not through nestingNodes: the node can
+      // already be a nesting node (a `?:` branch), and the set would then
+      // drop this level's decrement.
       nesting++;
-      nestingNodes.add(node);
     }
     enclosingFunctions.add(node);
   }
@@ -317,6 +319,7 @@ class CognitiveComplexityVisitor extends CognitiveComplexityVisitorBase {
     } else {
       // complexity of third+ level functions is computed in their parent functions
       // so we never raise an issue for them
+      nesting--;
     }
   }
 

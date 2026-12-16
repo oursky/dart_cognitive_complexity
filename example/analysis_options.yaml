@@ -1,7 +1,7 @@
 plugins:
   dart_cognitive_complexity:
     # This example uses the plugin from this repository. In your own project,
-    # write `version: ^2.0.1` in place of `path: ../`.
+    # write `version: ^2.0.2` in place of `path: ../`.
     path: ../
     diagnostics:
       cognitive_complexity: true

@@ -1,6 +1,6 @@
 name: dart_cognitive_complexity
 description: A cognitive complexity linter for Dart libraries or applications.
-version: 2.0.1
+version: 2.0.2
 repository: https://github.com/oursky/dart_cognitive_complexity
 
 environment:

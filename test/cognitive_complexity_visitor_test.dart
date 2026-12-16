@@ -5,13 +5,225 @@ import 'package:dart_cognitive_complexity/src/cognitive_complexity_visitor.dart'
 
 import 'package:test/test.dart';
 
-List<ComplexityIssue> parseSource(String source) {
+CognitiveComplexityVisitor visitSource(String source) {
   ParseStringResult result = parseString(content: source);
   CompilationUnit unit = result.unit;
   final visitor = CognitiveComplexityVisitor(threshold: 0);
   unit.accept(visitor);
-  return visitor.issues;
+  return visitor;
 }
+
+List<ComplexityIssue> parseSource(String source) => visitSource(source).issues;
+
+/// Code that has, or could have, left nesting behind for the code after it.
+/// Each entry is a whole file on its own.
+///
+/// In 2.0.1, a closure in a `?:` branch inside two or more functions left
+/// one nesting level behind.
+const nestingProneCode = {
+  'a closure in a ?: branch, inside one function': '''
+    void f(bool a) {
+      take(a ? () { if (a) {} } : null);
+    }
+    ''',
+  'a closure in the then branch of ?:, inside three functions': '''
+    void f(bool a) {
+      take(() {
+        take(() {
+          take(a ? (int y) { if (a) {} } : null);
+        });
+      });
+    }
+    ''',
+  'a closure in the else branch of ?:, inside three functions': '''
+    void f(bool a) {
+      take(() {
+        take(() {
+          take(a ? null : (int y) { if (a) {} });
+        });
+      });
+    }
+    ''',
+  'closures in both branches of ?:, inside three functions': '''
+    void f(bool a) {
+      take(() {
+        take(() {
+          take(a ? () { if (a) {} } : () { if (a) {} });
+        });
+      });
+    }
+    ''',
+  'an arrow closure in a ?: branch, inside three functions': '''
+    void f(bool a) {
+      take(() {
+        take(() {
+          take(a ? (d) => a ? 1 : 2 : null);
+        });
+      });
+    }
+    ''',
+  'a closure in a nested ?:, inside three functions': '''
+    void f(bool a, bool b) {
+      take(() {
+        take(() {
+          take(a ? (b ? () { if (a) {} } : null) : null);
+          take(a ? null : b ? null : () { if (a) {} });
+        });
+      });
+    }
+    ''',
+  'a closure in a ?: branch, inside four functions': '''
+    void f(bool a) {
+      take(() {
+        take(() {
+          take(() {
+            take(a ? () { if (a) {} } : null);
+          });
+        });
+      });
+    }
+    ''',
+  'a closure in a ?: branch, inside two functions': '''
+    void f(bool a) {
+      take(() {
+        take(a ? () { if (a) {} } : null);
+      });
+    }
+    ''',
+  'a closure in a ?: branch, in a function with structural complexity': '''
+    void f(bool a) {
+      if (a) {}
+      take(() {
+        take(() {
+          take(a ? () { if (a) {} } : null);
+        });
+      });
+    }
+    ''',
+  'a Flutter-style builder with ?: callbacks': '''
+    Widget build(BuildContext context) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          return Stack(children: [
+            for (final cell in cells)
+              GestureDetector(
+                onPanStart: editable ? (d) { if (d.x > 0) {} } : null,
+                onPanUpdate: editable ? (d) => move(d) : null,
+                onTap: () => select(cell),
+              ),
+          ]);
+        },
+      );
+    }
+    ''',
+  'a closure in a ?: branch at file scope': '''
+    final f = a ? () { if (a) {} } : null;
+    ''',
+  'a closure in a ?: branch in a field initializer': '''
+    class C {
+      final f = a ? () { if (a) {} } : null;
+    }
+    ''',
+  'a closure in a ?: branch in a method': '''
+    class C {
+      void m(bool a) {
+        take(() {
+          take(() {
+            take(a ? () { if (a) {} } : null);
+          });
+        });
+      }
+    }
+    ''',
+  'a closure in a ?: branch in a constructor': '''
+    class C {
+      C(bool a) {
+        take(() {
+          take(() {
+            take(a ? () { if (a) {} } : null);
+          });
+        });
+      }
+    }
+    ''',
+  'nested local functions': '''
+    void f(bool a) {
+      void g() {
+        void h() {
+          if (a) {}
+        }
+      }
+    }
+    ''',
+  'if, else if and else': '''
+    void f(int x) {
+      if (x > 0) {
+      } else if (x < 0) {
+        if (x < -1) {}
+      } else {
+        if (x == 0) {}
+      }
+    }
+    ''',
+  'loops': '''
+    void f(List<int> xs) {
+      for (final x in xs) { if (x > 0) {} }
+      for (var i = 0; i < 1; i++) { if (i > 0) {} }
+      while (xs.isEmpty) { if (xs.isEmpty) {} }
+      do { if (xs.isEmpty) {} } while (xs.isEmpty);
+    }
+    ''',
+  'switch statements and expressions': '''
+    int f(Object x) {
+      switch (x) {
+        case 1:
+          if (x == 1) {}
+        case int y when y > 2:
+          if (y > 3) {}
+        default:
+          if (x == 0) {}
+      }
+      return switch (x) { 1 => 1, _ => 0 };
+    }
+    ''',
+  'try, catch and finally': '''
+    void f(bool a) {
+      try {
+        if (a) {}
+      } on StateError catch (e) {
+        if (a) {}
+      } catch (e) {
+        if (a) {}
+      } finally {
+        if (a) {}
+      }
+    }
+    ''',
+  'labeled break and continue': '''
+    void f(List<int> xs) {
+      outer:
+      for (final x in xs) {
+        for (final y in xs) {
+          if (x == y) continue outer;
+          if (x > y) break outer;
+        }
+      }
+    }
+    ''',
+  'logical operators and ?: in conditions': '''
+    void f(bool a, bool b, bool c) {
+      if (a && b || c) {}
+      final x = a ? (b ? 1 : 2) : (c ? 3 : 4);
+      while ((a || b) && !c) {}
+    }
+    ''',
+  'collection if and for': '''
+    List<int> f(List<int> xs, bool a) => [
+      if (a) 1 else 2,
+      for (final x in xs) if (x > 0) x,
+    ];
+    ''',
+};
 
 Future<void> main() async {
   test('zero_complexity', () {
@@ -416,6 +628,165 @@ Future<void> main() async {
       ''');
 
     expect(issues.first.complexity, equals(1));
+  });
+
+  group('nesting does not leak', () {
+    // A closure that is directly a branch of `?:`, three or more functions
+    // deep, used to add one nesting level that was never taken off.
+    const ternaryClosures = '''
+      void take(Object? f) {}
+
+      void outer(bool a) {
+        take(() {
+          take(() {
+            take(a ? (int y) {} : null);
+            take(a ? (int y) {} : null);
+            take(a ? (int y) {} : null);
+            take(a ? (int y) {} : null);
+          });
+        });
+      }
+      ''';
+
+    test('into a later function in the file', () {
+      final issues = parseSource('''
+        $ternaryClosures
+
+        int later(int x) {
+          if (x > 0) {          // +1
+            if (x > 1) {        // +2
+              if (x > 2) {      // +3
+                return 3;
+              }
+            }
+          }
+          return 0;
+        }
+        ''');
+
+      expect(issues.last.token.lexeme, equals('later'));
+      expect(issues.last.complexity, equals(6));
+    });
+
+    test('into a later method of a class', () {
+      final issues = parseSource('''
+        $ternaryClosures
+
+        class C {
+          void m(bool x) {
+            if (x) {}           // +1
+          }
+        }
+        ''');
+
+      expect(issues.last.token.lexeme, equals('m'));
+      expect(issues.last.complexity, equals(1));
+    });
+
+    test('into code after the closure in the same function', () {
+      final issues = parseSource('''
+        void outer(bool a) {
+          take(() {
+            take(() {                         // (nesting +1)
+              take(a ? (int y) {} : null);    // +2
+              if (a) {}                       // +2
+            });
+          });
+        }
+        ''');
+
+      expect(issues.single.complexity, equals(4));
+    });
+
+    test('while a ternary-branch closure still nests its own body', () {
+      final issues = parseSource('''
+        void outer(bool a) {
+          take(() {
+            take(() {                               // (nesting +1)
+              take(a ? () { if (a) {} } : null);    // +2, then +4:
+            });                                     // ?: and closure
+          });                                       // each nest
+        }
+        ''');
+
+      expect(issues.single.complexity, equals(6));
+    });
+
+    test('out of a file-scope ternary-branch closure', () {
+      final issues = parseSource('''
+        final f = a ? () { if (a) {} } : null;
+
+        void later(bool x) {
+          if (x) {}             // +1
+        }
+        ''');
+
+      expect(issues.last.token.lexeme, equals('later'));
+      expect(issues.last.complexity, equals(1));
+    });
+
+    test('in each branch of ?: alike', () {
+      int scoreWith(String ternary) => parseSource('''
+        void outer(bool a) {
+          take(() {
+            take(() {
+              take($ternary);
+            });
+          });
+        }
+        ''').single.complexity;
+
+      final thenBranch = scoreWith('a ? () { if (a) {} } : null');
+      expect(thenBranch, equals(6));
+      expect(scoreWith('a ? null : () { if (a) {} }'), equals(thenBranch));
+      expect(scoreWith('a ? (d) => a ? 1 : 2 : null'), equals(thenBranch));
+    });
+
+    group('after', () {
+      const later = '''
+        int later(int x) {
+          if (x > 0) {          // +1
+            if (x > 1) {        // +2
+              if (x > 2) {      // +3
+                return 3;
+              }
+            }
+          }
+          return 0;
+        }
+        ''';
+
+      for (final MapEntry(key: name, value: code) in nestingProneCode.entries) {
+        test(name, () {
+          final visitor = visitSource('$code\n$later');
+
+          expect(visitor.nesting, equals(0));
+          expect(visitor.enclosingFunctions, isEmpty);
+          expect(visitor.issues.last.token.lexeme, equals('later'));
+          expect(visitor.issues.last.complexity, equals(6));
+        });
+      }
+
+      test('all of the above in one file', () {
+        final visitor = visitSource('${nestingProneCode.values.join()}$later');
+
+        expect(visitor.nesting, equals(0));
+        expect(visitor.issues.last.token.lexeme, equals('later'));
+        expect(visitor.issues.last.complexity, equals(6));
+      });
+
+      test('all of the above, as methods of one class', () {
+        final methods = nestingProneCode.values
+            // Functions only: leave out the classes and file-scope variables.
+            .where((code) => !code.trimLeft().startsWith(RegExp('class|final')))
+            .join();
+        final visitor = visitSource('class C {\n$methods\n$later\n}');
+
+        expect(visitor.nesting, equals(0));
+        expect(visitor.issues.last.token.lexeme, equals('later'));
+        expect(visitor.issues.last.complexity, equals(6));
+      });
+    });
   });
 
   group('issue location', () {

@@ -15,7 +15,7 @@ Add the plugin to the top-level `plugins:` section of your
 ```yaml
 plugins:
   dart_cognitive_complexity:
-    version: ^2.0.1
+    version: ^2.0.2
     diagnostics:
       cognitive_complexity: true
 ```
@@ -71,7 +71,7 @@ of `true` under the plugin's `diagnostics:`:
 ```yaml
 plugins:
   dart_cognitive_complexity:
-    version: ^2.0.1
+    version: ^2.0.2
     diagnostics:
       cognitive_complexity: warning # info | warning | error
 ```
@@ -90,6 +90,12 @@ runner is needed.
 In a Flutter project, use `dart analyze` rather than `flutter analyze` in CI:
 `flutter analyze` (Flutter 3.47) can finish before the plugin's diagnostics
 arrive and report no issues.
+
+Run it on the package root (`dart analyze` with no path, or `dart analyze .`),
+or on explicit files. Given a subdirectory, such as `dart analyze lib`, the
+analysis server (Dart 3.13) applies the `linter:` rules but does not run the
+plugin, and prints "No issues found!". A directory anywhere in the argument
+list has the same effect, even on files that are also named explicitly.
 
 ## Migrating from 1.x
 

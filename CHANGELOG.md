@@ -1,3 +1,15 @@
+## 2.0.2
+
+- Fix: a closure that is directly a branch of `?:`, three or more functions
+  deep, added a nesting level that was never taken off. Every later function
+  in the file scored too high, by one level per such closure. Flutter code
+  such as `onPanStart: editable ? (d) { … } : null` inside a `builder`
+  closure hit this. Scores can only go down: the code inside such a closure
+  scores as before.
+- Docs: run `dart analyze` on the package root or on explicit files. With a
+  directory argument, such as `dart analyze lib`, the analysis server does
+  not run the plugin and reports no issues.
+
 ## 2.0.1
 
 - Fix: the analysis server could not load the plugin. Its entrypoint is now

@@ -6,7 +6,7 @@ threshold set to 5 in [`analysis_options.yaml`](analysis_options.yaml):
 ```yaml
 plugins:
   dart_cognitive_complexity:
-    path: ../ # in your own project: version: ^2.0.1
+    path: ../ # in your own project: version: ^2.0.2
     diagnostics:
       cognitive_complexity: true
 
