@@ -9,54 +9,97 @@ with the complexity metric ported from
 
 ## Install
 
-Add the package as a dev dependency:
+Add the plugin to the top-level `plugins:` section of your
+`analysis_options.yaml`, and enable its `cognitive_complexity` rule:
 
 ```yaml
-dev_dependencies:
+plugins:
   dart_cognitive_complexity:
+    version: ^2.0.1
+    diagnostics:
+      cognitive_complexity: true
 ```
 
-Activate the plugin in your `analysis_options.yaml`:
+The analysis server downloads and builds the plugin itself, so it does not go
+in your `pubspec.yaml`. Lint rules from analyzer plugins are off until enabled,
+which is what the `diagnostics:` entry does.
 
-```yaml
-analyzer:
-  plugins:
-    - dart_cognitive_complexity
-```
+Requires Dart 3.11 or later. Dart 3.10 introduced the analyzer plugin system,
+but the `analyzer` version this plugin is built on needs Dart 3.11. The old
+`analyzer: plugins:` list does not load this plugin.
 
 ## Config
 
 Configure the threshold under a top-level `cognitive_complexity:` block in
-`analysis_options.yaml`:
+the same `analysis_options.yaml`:
 
 ```yaml
-analyzer:
-  plugins:
-    - dart_cognitive_complexity
-
 cognitive_complexity:
   threshold: 15 # default 10
 ```
 
-To change the severity, use the analyzer's standard mechanism:
+If the threshold is not a whole number (a quoted `"15"` counts as text), or
+the options file is not valid YAML, the plugin uses the default of 10 and
+does not warn you.
+
+The plugin reads this block from the `analysis_options.yaml` nearest to each
+analysed file; it does not follow `include:`. It reads the value once, so
+restart the analysis server after you change it.
+
+### A different threshold for some directories
+
+An `analysis_options.yaml` in a subdirectory, such as `test/`, can set its
+own threshold. It must include the root file, or the rule does not run there
+at all, and it must repeat the whole `cognitive_complexity:` block, or the
+threshold there is the default of 10, not the root's value:
 
 ```yaml
-analyzer:
-  errors:
-    cognitive_complexity: warning # info | warning | error
+# test/analysis_options.yaml
+include: ../analysis_options.yaml
+
+cognitive_complexity:
+  threshold: 30
 ```
+
+A subdirectory file cannot change the `plugins:` section.
+
+### Severity
+
+The rule reports at `error` severity. To change it, give a severity in place
+of `true` under the plugin's `diagnostics:`:
+
+```yaml
+plugins:
+  dart_cognitive_complexity:
+    version: ^2.0.1
+    diagnostics:
+      cognitive_complexity: warning # info | warning | error
+```
+
+The analyzer's `analyzer: errors:` block does not apply to plugin
+diagnostics: it reports `cognitive_complexity` as an unrecognized code.
+
+To silence one report, use
+`// ignore: dart_cognitive_complexity/cognitive_complexity`.
 
 ## Running
 
-The diagnostics show up in any tool that talks to the analysis server
-(`dart analyze`, your IDE, etc.) — no separate runner is needed.
+Run `dart analyze`; the diagnostics also show up in your IDE. No separate
+runner is needed.
+
+In a Flutter project, use `dart analyze` rather than `flutter analyze` in CI:
+`flutter analyze` (Flutter 3.47) can finish before the plugin's diagnostics
+arrive and report no issues.
 
 ## Migrating from 1.x
 
 Version 2.0 dropped `custom_lint_builder`. To migrate:
 
-- Remove `custom_lint` from your dev dependencies and from `analyzer.plugins:`.
-- Add `dart_cognitive_complexity` directly under `analyzer.plugins:`.
+- Remove `custom_lint` and `dart_cognitive_complexity` from your dev
+  dependencies, and remove `custom_lint` from `analyzer.plugins:`.
+- Add `dart_cognitive_complexity` to the top-level `plugins:` section as
+  shown in [Install](#install).
 - Move the rule options from the `custom_lint:` block to a top-level
   `cognitive_complexity:` block.
-- Replace any `severity:` setting with the standard `analyzer.errors:` block.
+- Replace any `severity:` setting with a severity under the plugin's
+  `diagnostics:`, as shown in [Severity](#severity).

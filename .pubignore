@@ -1,0 +1,7 @@
+# pub uses this file instead of .gitignore, so repeat those entries.
+.dart_tool/
+pubspec.lock
+.DS_Store
+
+# Working notes, not package docs.
+FOLLOW_UP.md

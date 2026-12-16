@@ -481,4 +481,85 @@ Future<void> main() async {
 
     expect(issues.first.complexity, equals(1));
   });
+
+  group('issue location', () {
+    test('a top-level function is reported at its name', () {
+      final issues = parseSource(
+        '''
+        void outer() {
+          if (condition) {}
+        }
+        ''',
+      );
+
+      expect(issues.map((issue) => issue.token.lexeme), equals(['outer']));
+    });
+
+    test('a method is reported at its name', () {
+      final issues = parseSource(
+        '''
+        class A {
+          void outer() {
+            if (condition) {}
+          }
+        }
+        ''',
+      );
+
+      expect(issues.map((issue) => issue.token.lexeme), equals(['outer']));
+    });
+
+    test('a nested function in a method is reported at its own name', () {
+      final issues = parseSource(
+        '''
+        class A {
+          void outer() {
+            void inner() {
+              if (condition) {}
+            }
+          }
+        }
+        ''',
+      );
+
+      expect(issues.map((issue) => issue.token.lexeme), equals(['inner']));
+    });
+
+    test('a closure assigned to a variable is reported at the variable', () {
+      final issues = parseSource(
+        '''
+        class A {
+          void outer() {
+            final check = () {
+              if (condition) {}
+            };
+          }
+        }
+        ''',
+      );
+
+      expect(issues.map((issue) => issue.token.lexeme), equals(['check']));
+    });
+
+    test('each anonymous closure is reported at its own parameter list', () {
+      const source = '''
+        void main() {
+          test('first', () {
+            if (a) {}
+          });
+          test('second', () {
+            if (b) {}
+          });
+        }
+        ''';
+      final issues = parseSource(source);
+
+      final firstClosure = source.indexOf('() {', source.indexOf("'first'"));
+      final secondClosure = source.indexOf('() {', source.indexOf("'second'"));
+      expect(
+        issues.map((issue) => issue.token.offset),
+        equals([firstClosure, secondClosure]),
+      );
+    });
+  });
 }

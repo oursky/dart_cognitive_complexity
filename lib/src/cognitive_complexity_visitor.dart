@@ -365,50 +365,33 @@ class CognitiveComplexityVisitor extends CognitiveComplexityVisitorBase {
     fileComplexity += complexityAmount;
 
     if (complexityAmount > threshold) {
-      final maybeMethod = node.thisOrAncestorOfType<MethodDeclaration>();
-      if (maybeMethod != null) {
-        issues.add(ComplexityIssue(
-          complexity: complexityAmount,
-          token: maybeMethod.name,
-        ));
-        return;
-      }
-      final maybeConstructor =
-          node.thisOrAncestorOfType<ConstructorDeclaration>();
-
-      if (maybeConstructor != null) {
-        issues.add(ComplexityIssue(
-          complexity: complexityAmount,
-          token: maybeConstructor.name ?? maybeConstructor.beginToken,
-        ));
-        return;
-      }
-
-      final maybeFunction = node.thisOrAncestorOfType<FunctionDeclaration>();
-
-      if (maybeFunction != null) {
-        issues.add(ComplexityIssue(
-          complexity: complexityAmount,
-          token: maybeFunction.name,
-        ));
-        return;
-      }
-
-      final maybeArrowFunction =
-          node.thisOrAncestorOfType<VariableDeclaration>();
-
-      if (maybeArrowFunction != null) {
-        issues.add(ComplexityIssue(
-          complexity: complexityAmount,
-          token: maybeArrowFunction.name,
-        ));
-        return;
-      }
-
       issues.add(ComplexityIssue(
         complexity: complexityAmount,
-        token: node.beginToken,
+        token: locationOf(node),
       ));
     }
+  }
+
+  /// Located from the function node itself, never an enclosing declaration:
+  /// a closure inside a method or function must not be reported at the
+  /// enclosing name, or every closure of that function lands on one spot.
+  Token locationOf(AstNode function) {
+    if (function is MethodDeclaration) {
+      return function.name;
+    }
+    if (function is ConstructorDeclaration) {
+      return function.name ?? function.beginToken;
+    }
+    if (function is FunctionExpression) {
+      final parent = function.parent;
+      if (parent is FunctionDeclaration) {
+        return parent.name;
+      }
+      if (parent is VariableDeclaration) {
+        return parent.name;
+      }
+      return function.parameters?.leftParenthesis ?? function.beginToken;
+    }
+    return function.beginToken;
   }
 }
