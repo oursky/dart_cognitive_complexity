@@ -776,7 +776,8 @@ abstract class CognitiveComplexityVisitorBase extends UnifyingAstVisitor {
 
   @override
   visitPatternVariableDeclarationStatement(
-      PatternVariableDeclarationStatement node) {
+    PatternVariableDeclarationStatement node,
+  ) {
     onEnterNode(node);
     super.visitPatternVariableDeclarationStatement(node);
     onLeaveNode(node);
@@ -847,7 +848,8 @@ abstract class CognitiveComplexityVisitorBase extends UnifyingAstVisitor {
 
   @override
   visitRecordTypeAnnotationPositionalField(
-      RecordTypeAnnotationPositionalField node) {
+    RecordTypeAnnotationPositionalField node,
+  ) {
     onEnterNode(node);
     super.visitRecordTypeAnnotationPositionalField(node);
     onLeaveNode(node);

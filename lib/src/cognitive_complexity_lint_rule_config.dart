@@ -2,7 +2,7 @@ import 'package:yaml/yaml.dart';
 
 class CognitiveComplexityLintRuleConfig {
   CognitiveComplexityLintRuleConfig({int? threshold})
-      : threshold = threshold ?? 10;
+    : threshold = threshold ?? 10;
 
   final int threshold;
 

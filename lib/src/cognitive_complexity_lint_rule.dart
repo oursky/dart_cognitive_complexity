@@ -13,22 +13,22 @@ class CognitiveComplexityLintRule extends AnalysisRule {
   static const String ruleName = 'cognitive_complexity';
 
   CognitiveComplexityLintRule()
-      : super(
-          name: ruleName,
-          description:
-              'Functions should not be cognitively complex; refactor them '
-              'when the score exceeds the configured threshold.',
-        );
+    : super(
+        name: ruleName,
+        description:
+            'Functions should not be cognitively complex; refactor them '
+            'when the score exceeds the configured threshold.',
+      );
 
   final OptionsLoader _optionsLoader = OptionsLoader();
 
   @override
   DiagnosticCode get diagnosticCode => const LintCode(
-        ruleName,
-        'Refactor this function to reduce its Cognitive Complexity '
-            'from {0} to {1}',
-        severity: DiagnosticSeverity.ERROR,
-      );
+    ruleName,
+    'Refactor this function to reduce its Cognitive Complexity '
+    'from {0} to {1}',
+    severity: DiagnosticSeverity.ERROR,
+  );
 
   @override
   void registerNodeProcessors(

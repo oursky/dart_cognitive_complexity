@@ -12,7 +12,10 @@ class OptionsLoader {
   CognitiveComplexityLintRuleConfig resolve(String filePath) {
     final dir = _findAnalysisOptionsDir(filePath);
     if (dir == null) return CognitiveComplexityLintRuleConfig();
-    return _cache.putIfAbsent(dir, () => _load(p.join(dir, 'analysis_options.yaml')));
+    return _cache.putIfAbsent(
+      dir,
+      () => _load(p.join(dir, 'analysis_options.yaml')),
+    );
   }
 
   String? _findAnalysisOptionsDir(String filePath) {

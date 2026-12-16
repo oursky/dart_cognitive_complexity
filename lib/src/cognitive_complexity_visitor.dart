@@ -5,19 +5,14 @@ import 'package:dart_cognitive_complexity/src/cognitive_complexity_visitor_base.
 class ComplexityPoint {
   final int complexity;
 
-  ComplexityPoint({
-    required this.complexity,
-  });
+  ComplexityPoint({required this.complexity});
 }
 
 class ComplexityIssue {
   final int complexity;
   final Token token;
 
-  ComplexityIssue({
-    required this.complexity,
-    required this.token,
-  });
+  ComplexityIssue({required this.complexity, required this.token});
 }
 
 class SecondLevelFunction {
@@ -67,9 +62,7 @@ class CognitiveComplexityVisitor extends CognitiveComplexityVisitorBase {
 
   List<ComplexityIssue> issues = [];
 
-  CognitiveComplexityVisitor({
-    required this.threshold,
-  });
+  CognitiveComplexityVisitor({required this.threshold});
 
   @override
   onEnterNode(AstNode node) {
@@ -313,12 +306,14 @@ class CognitiveComplexityVisitor extends CognitiveComplexityVisitorBase {
       }
     } else if (enclosingFunctions.length == 1) {
       // second level function
-      secondLevelFunctions.add(SecondLevelFunction(
-        node: node,
-        parent: node.parent,
-        complexityIfNested: complexityIfNested,
-        complexityIfThisSecondaryIsTopLevel: complexityIfNotNested,
-      ));
+      secondLevelFunctions.add(
+        SecondLevelFunction(
+          node: node,
+          parent: node.parent,
+          complexityIfNested: complexityIfNested,
+          complexityIfThisSecondaryIsTopLevel: complexityIfNotNested,
+        ),
+      );
     } else {
       // complexity of third+ level functions is computed in their parent functions
       // so we never raise an issue for them
@@ -352,23 +347,22 @@ class CognitiveComplexityVisitor extends CognitiveComplexityVisitorBase {
       topLevelOwnComplexity.add(complexityPoint);
     } else {
       // second+ level function
-      complexityIfNested.add(ComplexityPoint(
-        complexity: added + 1,
-      ));
+      complexityIfNested.add(ComplexityPoint(complexity: added + 1));
       complexityIfNotNested.add(complexityPoint);
     }
   }
 
   void checkFunction(List<ComplexityPoint> complexity, AstNode node) {
-    final complexityAmount =
-        complexity.fold(0, (acc, cur) => acc + cur.complexity);
+    final complexityAmount = complexity.fold(
+      0,
+      (acc, cur) => acc + cur.complexity,
+    );
     fileComplexity += complexityAmount;
 
     if (complexityAmount > threshold) {
-      issues.add(ComplexityIssue(
-        complexity: complexityAmount,
-        token: locationOf(node),
-      ));
+      issues.add(
+        ComplexityIssue(complexity: complexityAmount, token: locationOf(node)),
+      );
     }
   }
 
