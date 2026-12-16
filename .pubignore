@@ -5,3 +5,6 @@ pubspec.lock
 
 # Working notes, not package docs.
 FOLLOW_UP.md
+
+# Development only.
+Makefile

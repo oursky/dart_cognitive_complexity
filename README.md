@@ -106,11 +106,22 @@ Version 2.0 dropped `custom_lint_builder`. To migrate:
 
 ## Development
 
-`dart test` runs the unit tests. The end-to-end tests in
-`test/plugin_e2e_test.dart` run `dart analyze` with this plugin on
-[`example/`](example/) and on a generated package. They take about 15 seconds
-and are skipped by default. Run them before a release with:
+The repository has a Makefile; `make help` lists its targets.
 
-```sh
-dart test --run-skipped -t e2e
-```
+| Command | What it runs |
+| --- | --- |
+| `make deps` | `dart pub get` |
+| `make test` | The unit tests. |
+| `make e2e` | The end-to-end tests (about 15 seconds). |
+| `make lint` | `dart analyze`, and a check that `dart format` would change nothing. |
+| `make format` | `dart format` on every Dart file. |
+| `make check` | `lint`, `test` and `e2e`. Run it before a release. |
+| `make publish-dry-run` | `dart pub publish --dry-run` |
+
+The end-to-end tests in `test/plugin_e2e_test.dart` run `dart analyze` with
+this plugin on [`example/`](example/) and on a generated package, so they
+catch problems the unit tests cannot, such as an analysis server that fails to
+load the plugin. Plain `dart test` skips them; `make e2e` runs
+`dart test --run-skipped -t e2e`.
+
+To use another Dart SDK, pass its `dart`: `make check DART=/path/to/dart`.
