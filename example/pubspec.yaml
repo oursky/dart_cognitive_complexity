@@ -1,0 +1,6 @@
+name: dart_cognitive_complexity_example
+description: A small package that shows the cognitive_complexity rule.
+publish_to: none
+
+environment:
+  sdk: ^3.11.0

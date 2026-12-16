@@ -1,1 +1,7 @@
 include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    # A separate package with a deliberate cognitive_complexity error. The
+    # end-to-end test analyzes it on its own.
+    - example/**

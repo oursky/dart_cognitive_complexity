@@ -19,6 +19,8 @@
   a changed threshold needs an analysis server restart.
 - The minimum SDK is now Dart 3.11. `analyzer` 13 already needed it, so 2.0.0
   did not resolve on an older SDK either.
+- Added an `example/` package, and end-to-end tests that run `dart analyze`
+  with the plugin on the example and on a generated package.
 
 ## 2.0.0
 

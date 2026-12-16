@@ -1,0 +1,5 @@
+tags:
+  # test/plugin_e2e_test.dart runs `dart analyze`, which builds the plugin.
+  e2e:
+    skip: 'Slow. Run with: dart test --run-skipped -t e2e'
+    timeout: 5x

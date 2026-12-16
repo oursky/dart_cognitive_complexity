@@ -103,3 +103,14 @@ Version 2.0 dropped `custom_lint_builder`. To migrate:
   `cognitive_complexity:` block.
 - Replace any `severity:` setting with a severity under the plugin's
   `diagnostics:`, as shown in [Severity](#severity).
+
+## Development
+
+`dart test` runs the unit tests. The end-to-end tests in
+`test/plugin_e2e_test.dart` run `dart analyze` with this plugin on
+[`example/`](example/) and on a generated package. They take about 15 seconds
+and are skipped by default. Run them before a release with:
+
+```sh
+dart test --run-skipped -t e2e
+```
