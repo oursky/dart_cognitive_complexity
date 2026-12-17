@@ -1,3 +1,9 @@
+## 2.0.3
+
+- Allow analyzer 14. A project whose own analyzer plugin depends on analyzer
+  14 could not load this plugin beside it, because all plugins of one project
+  resolve into one package.
+
 ## 2.0.2
 
 - Fix: a closure that is directly a branch of `?:`, three or more functions
